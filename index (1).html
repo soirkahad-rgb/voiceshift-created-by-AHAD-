@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoiceShift</title>
+<meta name="claude:search" content="VoiceShift is a video voice changer. Upload a video, pick the User voice (bright cartoon) or the AI voice (deep), and save the video with the new voice. Made for funny AI chat meme videos. Dark gradient design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#e9e4ff;--g2:#cfe4ff;--g3:#ffe1f0;--fg:#14122b;--mut:#5d5a7a;--card:rgba(255,255,255,.62);--line:rgba(20,18,43,.12);--chip:rgba(255,255,255,.7);--ac1:#7c5cff;--ac2:#ff5ca8;--ac3:#ffb347;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#1a1040;--g2:#0b2a5b;--g3:#3a0f4f;--fg:#f4f2ff;--mut:#b4b0d6;--card:rgba(20,16,50,.55);--line:rgba(255,255,255,.14);--chip:rgba(255,255,255,.08)}}
+:root[data-theme="dark"]{--g1:#1a1040;--g2:#0b2a5b;--g3:#3a0f4f;--fg:#f4f2ff;--mut:#b4b0d6;--card:rgba(20,16,50,.55);--line:rgba(255,255,255,.14);--chip:rgba(255,255,255,.08)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+ background:linear-gradient(125deg,var(--g1),var(--g2),var(--g3),var(--g1));background-size:300% 300%;animation:bg 20s ease infinite;overflow-x:hidden}
+@keyframes bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+.o1{width:320px;height:320px;background:var(--ac1);top:-80px;left:-90px;animation:fl 14s ease-in-out infinite}
+.o2{width:300px;height:300px;background:var(--ac2);bottom:-90px;right:-80px;animation:fl 17s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translate(40px,30px) scale(1.12)}}
+main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:28px 22px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 30px 80px rgba(10,5,40,.35);display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--ac1),var(--ac2));display:grid;place-items:center;box-shadow:0 8px 24px rgba(124,92,255,.5)}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sub{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+section{display:flex;flex-direction:column;gap:14px}
+section[hidden]{display:none}
+.big{position:relative;border:0;cursor:pointer;color:#fff;font:700 19px Inter,sans-serif;letter-spacing:-.01em;padding:22px 20px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:12px;
+ background:linear-gradient(120deg,var(--ac1),var(--ac2),var(--ac3),var(--ac1));background-size:250% 250%;animation:bg 6s ease infinite,pulse 2.4s ease-in-out infinite;box-shadow:0 14px 40px rgba(255,92,168,.45)}
+.big:active{transform:scale(.98)}
+@keyframes pulse{50%{box-shadow:0 14px 56px rgba(124,92,255,.7)}}
+.hint{text-align:center;font-size:12.5px;color:var(--mut)}
+video{width:100%;max-height:44vh;border-radius:18px;background:#000;display:block}
+.name{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:20px;padding:18px 12px;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s,border-color .15s}
+.opt:hover,.opt:active{transform:translateY(-2px);border-color:var(--ac1)}
+.opt .e{font-size:30px}
+.opt b{font-size:16px}
+.opt span{font-size:12px;color:var(--mut)}
+.link{background:none;border:0;color:var(--mut);font:500 13.5px Inter,sans-serif;cursor:pointer;text-decoration:underline;align-self:center}
+.bar{height:10px;border-radius:99px;background:var(--chip);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ac1),var(--ac2));transition:width .25s}
+.bar.ind i{width:40%;animation:ind 1.2s ease-in-out infinite}
+@keyframes ind{0%{margin-left:-40%}100%{margin-left:100%}}
+.msg{text-align:center;font-size:14px;color:var(--mut);min-height:20px}
+.pri{border:0;cursor:pointer;color:#fff;font:700 16px Inter,sans-serif;padding:16px;border-radius:16px;background:linear-gradient(120deg,var(--ac1),var(--ac2));box-shadow:0 10px 30px rgba(124,92,255,.4)}
+.sec{border:1px solid var(--line);background:var(--chip);color:var(--fg);font:600 15px Inter,sans-serif;padding:14px;border-radius:16px;cursor:pointer}
+.err{color:#ff6b86}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<main>
+<div class="card">
+  <div class="brand">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></div>
+    <div><h1>VoiceShift</h1><p class="sub">Turn any voice into the User or AI voice.</p></div>
+  </div>
+
+  <section id="s1">
+    <input type="file" id="file" accept="video/*" hidden>
+    <button class="big" id="pick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload video</button>
+    <div class="hint">MP4, MOV or WEBM. Your video stays on your device.</div>
+  </section>
+
+  <section id="s2" hidden>
+    <video id="pv" playsinline controls></video>
+    <div class="name" id="fn"></div>
+    <div class="label">Choose a voice</div>
+    <div class="opts">
+      <button class="opt" id="bu"><div class="e">🧒</div><b>User</b><span>Bright cartoon voice</span></button>
+      <button class="opt" id="ba"><div class="e">🤖</div><b>AI</b><span>Deep, heavy voice</span></button>
+    </div>
+    <button class="link" id="chg">Choose a different video</button>
+  </section>
+
+  <section id="s3" hidden>
+    <div class="label" id="stage">Working</div>
+    <div class="bar ind" id="bar"><i id="fill"></i></div>
+    <div class="msg" id="msg"></div>
+    <div class="hint">Keep this page open. The video is recorded in real time.</div>
+  </section>
+
+  <section id="s4" hidden>
+    <video id="out" playsinline controls></video>
+    <button class="pri" id="save">Save video</button>
+    <div class="msg" id="smsg"></div>
+    <button class="sec" id="again">Make another</button>
+  </section>
+</div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var file=null,ctx=null,blobOut=null,extOut='webm',busy=false,tag='user';
+var PRESETS={user:{p:1.45,t:1.08,hp:200,pk:0,th:-18},ai:{p:0.82,t:1.15,hp:0,pk:5,th:-20}};
+function show(id){
+  ['s1','s2','s3','s4'].forEach(function(s){$(s).hidden=(s!==id)});
+  if(id!=='s2'){var pv=$('pv');pv.pause()}
+  if(id!=='s4'){var ov=$('out');ov.pause()}
+}
+function bar(pct,text,stage){
+  var b=$('bar');
+  if(pct==null){b.className='bar ind';$('fill').style.width=''}else{b.className='bar';$('fill').style.width=pct+'%'}
+  $('msg').className='msg';$('msg').textContent=text||'';if(stage)$('stage').textContent=stage;
+}
+function tick(){return new Promise(function(r){setTimeout(r,60)})}
+
+function stretch(x,f){
+  var L=2048,Hs=1024,seek=256,W=new Float32Array(L),i;
+  for(i=0;i<L;i++)W[i]=0.5-0.5*Math.cos(2*Math.PI*i/L);
+  var n=Math.floor(x.length*f),y=new Float32Array(n+L),nm=new Float32Array(n+L),prev=0;
+  for(var o=0;o<n;o+=Hs){
+    var a=Math.round(o/f),best=a;
+    if(o>0){
+      var t=prev+Hs,bc=-1e18;
+      for(var d=-seek;d<=seek;d+=4){
+        var s=a+d;if(s<0||s+L>x.length||t+L>x.length)continue;
+        var c=0;for(i=0;i<L;i+=8)c+=x[s+i]*x[t+i];
+        if(c>bc){bc=c;best=s}
+      }
+    }
+    if(best<0)best=0;if(best+L>x.length)break;
+    prev=best;
+    for(i=0;i<L;i++){y[o+i]+=x[best+i]*W[i];nm[o+i]+=W[i]}
+  }
+  var r=new Float32Array(n);
+  for(i=0;i<n;i++)r[i]=y[i]/(nm[i]>1e-3?nm[i]:1);
+  return r;
+}
+function shift(x,p,t){
+  var m=Math.floor(x.length/p),r=new Float32Array(m);
+  for(var i=0;i<m;i++){var q=i*p,k=Math.floor(q),fr=q-k;r[i]=x[k]*(1-fr)+(x[k+1]||0)*fr}
+  var s=stretch(r,p/t),out=new Float32Array(Math.floor(x.length/t));
+  out.set(s.subarray(0,Math.min(s.length,out.length)));
+  return out;
+}
+
+$('pick').onclick=function(){$('file').click()};
+$('file').onchange=function(){
+  file=this.files[0];if(!file)return;
+  $('pv').muted=false;$('pv').src=URL.createObjectURL(file);$('fn').textContent=file.name;show('s2');
+};
+$('chg').onclick=function(){$('file').value='';$('file').click()};
+$('bu').onclick=function(){run('user')};
+$('ba').onclick=function(){run('ai')};
+$('again').onclick=function(){file=null;blobOut=null;$('file').value='';$('pv').removeAttribute('src');$('out').removeAttribute('src');$('smsg').textContent='';show('s1')};
+
+async function run(kind){
+  if(busy||!file)return;busy=true;tag=kind;var P=PRESETS[kind],timer=null;
+  $('pv').pause();$('pv').muted=true;
+  try{
+    show('s3');bar(null,'Reading the audio…','Step 1 of 3');
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    var buf;
+    try{buf=await ctx.decodeAudioData(await file.arrayBuffer())}
+    catch(e){throw new Error('This video’s audio could not be read. Try a video recorded on your phone.')}
+    bar(null,'Shifting the voice. This takes a moment.','Step 2 of 3');await tick();
+    var nb=ctx.createBuffer(buf.numberOfChannels,Math.floor(buf.length/P.t),buf.sampleRate);
+    for(var c=0;c<buf.numberOfChannels;c++){nb.copyToChannel(shift(buf.getChannelData(c),P.p,P.t),c)}
+    var v=document.createElement('video');v.src=URL.createObjectURL(file);v.muted=true;v.playsInline=true;
+    await new Promise(function(r,j){v.onloadeddata=r;v.onerror=function(){j(new Error('The video could not be loaded.'))}});
+    v.defaultPlaybackRate=P.t;v.playbackRate=P.t;
+    var dest=ctx.createMediaStreamDestination(),src=ctx.createBufferSource();src.buffer=nb;
+    var node=src;
+    if(P.hp){var hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=P.hp;node.connect(hp);node=hp}
+    if(P.pk){var pk=ctx.createBiquadFilter();pk.type='peaking';pk.frequency.value=120;pk.Q.value=1;pk.gain.value=P.pk;node.connect(pk);node=pk}
+    var cp=ctx.createDynamicsCompressor();cp.threshold.value=P.th;cp.ratio.value=3;cp.knee.value=3;cp.attack.value=.02;cp.release.value=.25;node.connect(cp);
+    var g=ctx.createGain();g.gain.value=1.5;cp.connect(g);
+    var lim=ctx.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.knee.value=0;lim.attack.value=.003;lim.release.value=.1;g.connect(lim);lim.connect(dest);
+    var vs=v.captureStream?v.captureStream():v.mozCaptureStream();
+    var stream=new MediaStream(vs.getVideoTracks().concat(dest.stream.getAudioTracks()));
+    var mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})[0]||'';
+    var rec=new MediaRecorder(stream,mt?{mimeType:mt}:{}),ch=[];
+    rec.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
+    var done=new Promise(function(r){rec.onstop=r});
+    if(ctx.state==='suspended')await ctx.resume();
+    bar(0,'Recording…','Step 3 of 3');
+    rec.start();src.start();await v.play();
+    timer=setInterval(function(){if(v.duration)bar(Math.min(99,Math.round(100*v.currentTime/v.duration)),'Recording…')},250);
+    v.onended=function(){setTimeout(function(){rec.stop()},300)};
+    await done;clearInterval(timer);
+    extOut=(rec.mimeType||'').indexOf('mp4')>=0?'mp4':'webm';
+    blobOut=new Blob(ch,{type:rec.mimeType||'video/webm'});
+    $('out').src=URL.createObjectURL(blobOut);$('smsg').textContent='';show('s4');
+  }catch(e){
+    if(timer)clearInterval(timer);
+    show('s3');bar(0,'','Something went wrong');
+    $('msg').className='msg err';$('msg').textContent=(e&&e.message?e.message:'Unknown error')+' Chrome on a phone or computer works best.';
+    setTimeout(function(){show(file?'s2':'s1')},4500);
+  }
+  busy=false;
+}
+
+$('save').onclick=function(){
+  try{
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blobOut);a.download='voiceshift-'+tag+'.'+extOut;
+    document.body.appendChild(a);a.click();a.remove();
+    $('smsg').textContent='Saved. Check your Downloads folder.';
+  }catch(e){
+    $('smsg').textContent='Could not save. Press and hold the video to save it.';
+  }
+};
+</script>
+</body>
+</html>
