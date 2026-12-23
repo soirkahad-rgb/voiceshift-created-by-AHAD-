@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VoiceShift</title>
-<meta name="claude:search" content="VoiceShift is a video voice changer. Upload a video, pick the User voice (bright cartoon) or the AI voice (deep), and save the video with the new voice. Made for funny AI chat meme videos. Dark gradient design.">
+<meta name="claude:search" content="VoiceShift is a video and audio voice changer. Upload a video or audio file, pick the User voice (bright cartoon) or the AI voice (deep), and save the result with the new voice. Made for funny AI chat meme videos. Dark gradient design.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -35,6 +35,8 @@ section[hidden]{display:none}
 .big:active{transform:scale(.98)}
 @keyframes pulse{50%{box-shadow:0 14px 56px rgba(124,92,255,.7)}}
 .hint{text-align:center;font-size:12.5px;color:var(--mut)}
+audio{width:100%;display:block}
+[hidden]{display:none!important}
 video{width:100%;max-height:44vh;border-radius:18px;background:#000;display:block}
 .name{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
@@ -65,32 +67,34 @@ video{width:100%;max-height:44vh;border-radius:18px;background:#000;display:bloc
   </div>
 
   <section id="s1">
-    <input type="file" id="file" accept="video/*" hidden>
-    <button class="big" id="pick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload video</button>
-    <div class="hint">MP4, MOV or WEBM. Your video stays on your device.</div>
+    <input type="file" id="file" accept="video/*,audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac" hidden>
+    <button class="big" id="pick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload video or audio</button>
+    <div class="hint">MP4, MOV, WEBM, MP3, WAV or M4A. Your file stays on your device.</div>
   </section>
 
   <section id="s2" hidden>
     <video id="pv" playsinline controls></video>
+    <audio id="apv" controls hidden></audio>
     <div class="name" id="fn"></div>
     <div class="label">Choose a voice</div>
     <div class="opts">
       <button class="opt" id="bu"><div class="e">🧒</div><b>User</b><span>Bright cartoon voice</span></button>
       <button class="opt" id="ba"><div class="e">🤖</div><b>AI</b><span>Deep, heavy voice</span></button>
     </div>
-    <button class="link" id="chg">Choose a different video</button>
+    <button class="link" id="chg">Choose a different file</button>
   </section>
 
   <section id="s3" hidden>
     <div class="label" id="stage">Working</div>
     <div class="bar ind" id="bar"><i id="fill"></i></div>
     <div class="msg" id="msg"></div>
-    <div class="hint">Keep this page open. The video is recorded in real time.</div>
+    <div class="hint">Keep this page open. Videos are recorded in real time.</div>
   </section>
 
   <section id="s4" hidden>
     <video id="out" playsinline controls></video>
-    <button class="pri" id="save">Save video</button>
+    <audio id="aout" controls hidden></audio>
+    <button class="pri" id="save">Save</button>
     <div class="msg" id="smsg"></div>
     <button class="sec" id="again">Make another</button>
   </section>
@@ -98,12 +102,12 @@ video{width:100%;max-height:44vh;border-radius:18px;background:#000;display:bloc
 </main>
 <script>
 var $=function(i){return document.getElementById(i)};
-var file=null,ctx=null,blobOut=null,extOut='webm',busy=false,tag='user';
+var file=null,ctx=null,blobOut=null,extOut='webm',busy=false,tag='user',isAudio=false;
 var PRESETS={user:{p:1.45,t:1.08,hp:200,pk:0,th:-18},ai:{p:0.82,t:1.15,hp:0,pk:5,th:-20}};
 function show(id){
   ['s1','s2','s3','s4'].forEach(function(s){$(s).hidden=(s!==id)});
-  if(id!=='s2'){var pv=$('pv');pv.pause()}
-  if(id!=='s4'){var ov=$('out');ov.pause()}
+  if(id!=='s2'){$('pv').pause();$('apv').pause()}
+  if(id!=='s4'){$('out').pause();$('aout').pause()}
 }
 function bar(pct,text,stage){
   var b=$('bar');
@@ -145,12 +149,37 @@ function shift(x,p,t){
 $('pick').onclick=function(){$('file').click()};
 $('file').onchange=function(){
   file=this.files[0];if(!file)return;
-  $('pv').muted=false;$('pv').src=URL.createObjectURL(file);$('fn').textContent=file.name;show('s2');
+  isAudio=file.type.indexOf('audio/')===0||/\.(mp3|wav|m4a|aac|ogg|opus|flac)$/i.test(file.name);
+  $('pv').removeAttribute('src');$('apv').removeAttribute('src');
+  $('pv').hidden=isAudio;$('apv').hidden=!isAudio;
+  $('pv').muted=false;$(isAudio?'apv':'pv').src=URL.createObjectURL(file);$('fn').textContent=file.name;show('s2');
 };
 $('chg').onclick=function(){$('file').value='';$('file').click()};
 $('bu').onclick=function(){run('user')};
 $('ba').onclick=function(){run('ai')};
-$('again').onclick=function(){file=null;blobOut=null;$('file').value='';$('pv').removeAttribute('src');$('out').removeAttribute('src');$('smsg').textContent='';show('s1')};
+$('again').onclick=function(){file=null;blobOut=null;$('file').value='';$('pv').removeAttribute('src');$('apv').removeAttribute('src');$('out').removeAttribute('src');$('aout').removeAttribute('src');$('smsg').textContent='';show('s1')};
+
+function effects(c,src,P,dest){
+  var node=src;
+  if(P.hp){var hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=P.hp;node.connect(hp);node=hp}
+  if(P.pk){var pk=c.createBiquadFilter();pk.type='peaking';pk.frequency.value=120;pk.Q.value=1;pk.gain.value=P.pk;node.connect(pk);node=pk}
+  var cp=c.createDynamicsCompressor();cp.threshold.value=P.th;cp.ratio.value=3;cp.knee.value=3;cp.attack.value=.02;cp.release.value=.25;node.connect(cp);
+  var g=c.createGain();g.gain.value=1.5;cp.connect(g);
+  var lim=c.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.knee.value=0;lim.attack.value=.003;lim.release.value=.1;g.connect(lim);lim.connect(dest);
+}
+function wav(b){
+  var ch=b.numberOfChannels,n=b.length,sr=b.sampleRate,size=n*ch*2,d=new DataView(new ArrayBuffer(44+size)),o=44;
+  function str(at,s){for(var i=0;i<s.length;i++)d.setUint8(at+i,s.charCodeAt(i))}
+  str(0,'RIFF');d.setUint32(4,36+size,true);str(8,'WAVE');str(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,ch,true);
+  d.setUint32(24,sr,true);d.setUint32(28,sr*ch*2,true);d.setUint16(32,ch*2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,size,true);
+  var data=[];for(var c=0;c<ch;c++)data.push(b.getChannelData(c));
+  for(var i=0;i<n;i++)for(c=0;c<ch;c++){var s=Math.max(-1,Math.min(1,data[c][i]));d.setInt16(o,s<0?s*32768:s*32767,true);o+=2}
+  return new Blob([d],{type:'audio/wav'});
+}
+function finish(){
+  $('out').hidden=isAudio;$('aout').hidden=!isAudio;
+  $(isAudio?'aout':'out').src=URL.createObjectURL(blobOut);$('smsg').textContent='';show('s4');
+}
 
 async function run(kind){
   if(busy||!file)return;busy=true;tag=kind;var P=PRESETS[kind],timer=null;
@@ -160,20 +189,21 @@ async function run(kind){
     ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
     var buf;
     try{buf=await ctx.decodeAudioData(await file.arrayBuffer())}
-    catch(e){throw new Error('This video’s audio could not be read. Try a video recorded on your phone.')}
+    catch(e){throw new Error('The audio in this file could not be read. Try an MP3 or MP4 file.')}
     bar(null,'Shifting the voice. This takes a moment.','Step 2 of 3');await tick();
     var nb=ctx.createBuffer(buf.numberOfChannels,Math.floor(buf.length/P.t),buf.sampleRate);
     for(var c=0;c<buf.numberOfChannels;c++){nb.copyToChannel(shift(buf.getChannelData(c),P.p,P.t),c)}
+    if(isAudio){
+      var off=new OfflineAudioContext(nb.numberOfChannels,nb.length,nb.sampleRate),os=off.createBufferSource();
+      os.buffer=nb;effects(off,os,P,off.destination);os.start();
+      blobOut=wav(await off.startRendering());extOut='wav';
+      finish();busy=false;return;
+    }
     var v=document.createElement('video');v.src=URL.createObjectURL(file);v.muted=true;v.playsInline=true;
     await new Promise(function(r,j){v.onloadeddata=r;v.onerror=function(){j(new Error('The video could not be loaded.'))}});
     v.defaultPlaybackRate=P.t;v.playbackRate=P.t;
     var dest=ctx.createMediaStreamDestination(),src=ctx.createBufferSource();src.buffer=nb;
-    var node=src;
-    if(P.hp){var hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=P.hp;node.connect(hp);node=hp}
-    if(P.pk){var pk=ctx.createBiquadFilter();pk.type='peaking';pk.frequency.value=120;pk.Q.value=1;pk.gain.value=P.pk;node.connect(pk);node=pk}
-    var cp=ctx.createDynamicsCompressor();cp.threshold.value=P.th;cp.ratio.value=3;cp.knee.value=3;cp.attack.value=.02;cp.release.value=.25;node.connect(cp);
-    var g=ctx.createGain();g.gain.value=1.5;cp.connect(g);
-    var lim=ctx.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.knee.value=0;lim.attack.value=.003;lim.release.value=.1;g.connect(lim);lim.connect(dest);
+    effects(ctx,src,P,dest);
     var vs=v.captureStream?v.captureStream():v.mozCaptureStream();
     var stream=new MediaStream(vs.getVideoTracks().concat(dest.stream.getAudioTracks()));
     var mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})[0]||'';
@@ -188,7 +218,7 @@ async function run(kind){
     await done;clearInterval(timer);
     extOut=(rec.mimeType||'').indexOf('mp4')>=0?'mp4':'webm';
     blobOut=new Blob(ch,{type:rec.mimeType||'video/webm'});
-    $('out').src=URL.createObjectURL(blobOut);$('smsg').textContent='';show('s4');
+    finish();
   }catch(e){
     if(timer)clearInterval(timer);
     show('s3');bar(0,'','Something went wrong');
@@ -205,7 +235,7 @@ $('save').onclick=function(){
     document.body.appendChild(a);a.click();a.remove();
     $('smsg').textContent='Saved. Check your Downloads folder.';
   }catch(e){
-    $('smsg').textContent='Could not save. Press and hold the video to save it.';
+    $('smsg').textContent='Could not save. Try opening this page in Chrome.';
   }
 };
 </script>
